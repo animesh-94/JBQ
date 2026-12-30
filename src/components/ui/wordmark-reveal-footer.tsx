@@ -56,6 +56,7 @@ export type WordmarkRevealFooterProps = FooterProps & {
   legal?: FooterLink[];
   copyrightText?: string;
   showLegal?: boolean;
+  seamlessTop?: boolean;
   reflection?: boolean;
   reveal?: 'mount' | 'inView' | 'manual';
   revealed?: boolean;
@@ -125,6 +126,7 @@ export function WordmarkRevealFooter({
   legal,
   copyrightText,
   showLegal = true,
+  seamlessTop = false,
   reflection = true,
   reveal = 'inView',
   revealed,
@@ -150,6 +152,7 @@ export function WordmarkRevealFooter({
   const rootRef = React.useRef<HTMLElement | null>(null);
   const wordmarkRef = React.useRef<HTMLDivElement | null>(null);
   const rowRef = React.useRef<HTMLDivElement | null>(null);
+  const contentRef = React.useRef<HTMLSpanElement | null>(null);
   const probeRef = React.useRef<HTMLSpanElement | null>(null);
   const reflectionRef = React.useRef<HTMLDivElement | null>(null);
   const letterRefs = React.useRef<(HTMLSpanElement | null)[]>([]);
@@ -203,16 +206,24 @@ export function WordmarkRevealFooter({
   React.useLayoutEffect(() => {
     const wrapper = wordmarkRef.current;
     const row = rowRef.current;
+    const content = contentRef.current;
     const probe = probeRef.current;
-    if (!wrapper || !row || !probe) return;
+    if (!wrapper || !row || !content || !probe) return;
+    let cancelled = false;
+
     const measure = () => {
+      if (cancelled) return;
       wrapper.style.fontSize = BASE_FONT;
       const available = wrapper.clientWidth;
-      const needed = row.scrollWidth;
+      const needed = Math.max(content.getBoundingClientRect().width, content.scrollWidth);
       const basePx = Number.parseFloat(getComputedStyle(wrapper).fontSize) || 72;
+      const safeAvailable = available * 0.96;
       const fit =
-        available > 0 && needed > available
-          ? Math.max(20, Math.floor(basePx * (available / needed) * 10) / 10)
+        safeAvailable > 0 && needed > 0
+          ? Math.max(
+              18,
+              Math.min(basePx, Math.floor(basePx * (safeAvailable / needed) * 10) / 10)
+            )
           : 0;
       if (fit) wrapper.style.fontSize = `${fit}px`;
       const rowBox = row.getBoundingClientRect();
@@ -222,11 +233,27 @@ export function WordmarkRevealFooter({
         prev.descent === descent && prev.fit === fit ? prev : { descent, fit }
       );
     };
+
     measure();
-    if (typeof ResizeObserver === 'undefined') return;
-    const observer = new ResizeObserver(() => measure());
-    observer.observe(wrapper, { box: 'border-box' });
-    return () => observer.disconnect();
+    const rafId = window.requestAnimationFrame(measure);
+
+    // Re-measure as soon as web fonts (Cinzel) finish loading so width is always exact
+    const fonts = document.fonts;
+    if (fonts) {
+      fonts.ready.then(measure).catch(() => undefined);
+      fonts.addEventListener?.('loadingdone', measure);
+    }
+
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => measure()) : null;
+    observer?.observe(wrapper, { box: 'border-box' });
+
+    return () => {
+      cancelled = true;
+      window.cancelAnimationFrame(rafId);
+      fonts?.removeEventListener?.('loadingdone', measure);
+      observer?.disconnect();
+    };
   }, [wordmark]);
 
   React.useLayoutEffect(() => {
@@ -428,8 +455,18 @@ export function WordmarkRevealFooter({
       data-revealed={isRevealed ? 'true' : 'false'}
       data-lit={lit ? 'true' : 'false'}
       data-reveal={reveal}
-      className={`@container relative flex w-full flex-col bg-black text-[#F5F1E8] ${className}`}
+      className={`@container relative z-10 flex w-full flex-col text-[#F5F1E8] ${seamlessTop ? 'bg-transparent' : 'bg-black'} ${className}`}
     >
+      {seamlessTop && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10"
+          style={{
+            background:
+              'linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.42) 16%, rgba(0,0,0,0.88) 36%, #000000 52%, #000000 100%)',
+          }}
+        />
+      )}
       <div className="mx-auto flex w-full max-w-[1440px] flex-1 flex-col px-6 pt-16 sm:px-10 sm:pt-20 lg:px-14">
         {/* Top Directory Grid Matching the Official JBQ Footer */}
         <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-10">
@@ -694,48 +731,50 @@ export function WordmarkRevealFooter({
           <div
             ref={rowRef}
             data-row
-            className="relative whitespace-nowrap pb-[0.16em] text-center"
+            className="relative flex justify-center whitespace-nowrap pb-[0.16em]"
             style={{
-              clipPath: 'inset(-100% 0 0px 0)',
+              clipPath: 'inset(-100% -4% 0px -4%)',
             }}
           >
-            {letters.map((letter, i) => (
-              <span
-                key={`${i}-${letter}`}
-                ref={(node) => {
-                  letterRefs.current[i] = node;
-                }}
-                data-letter={i}
-                aria-hidden="true"
-                onPointerEnter={() => glint(i)}
-                className="inline-block will-change-transform"
-                style={{ transform: isRevealed ? 'translateY(0%)' : 'translateY(115%)' }}
-              >
+            <span ref={contentRef} className="inline-block w-max">
+              {letters.map((letter, i) => (
                 <span
-                  data-glyph
-                  className="inline-block px-[0.18em] -mx-[0.18em] pb-[0.18em] -mb-[0.18em] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
-                  style={{
-                    transform: hover === i ? 'translateY(-6px)' : 'translateY(0px)',
-                    color: 'var(--wm)',
-                    backgroundImage:
-                      'linear-gradient(105deg, #9A7831 0%, #C9A85C 42%, #FFF5D6 50%, #C9A85C 58%, #9A7831 100%)',
-                    backgroundSize: '250% 100%',
-                    backgroundPosition: '0% 0%',
-                    backgroundClip: 'text',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
+                  key={`${i}-${letter}`}
+                  ref={(node) => {
+                    letterRefs.current[i] = node;
                   }}
+                  data-letter={i}
+                  aria-hidden="true"
+                  onPointerEnter={() => glint(i)}
+                  className="inline-block will-change-transform"
+                  style={{ transform: isRevealed ? 'translateY(0%)' : 'translateY(115%)' }}
                 >
-                  {letter === ' ' ? '\u00A0' : letter}
+                  <span
+                    data-glyph
+                    className="inline-block px-[0.18em] -mx-[0.18em] pb-[0.18em] -mb-[0.18em] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
+                    style={{
+                      transform: hover === i ? 'translateY(-6px)' : 'translateY(0px)',
+                      color: 'var(--wm)',
+                      backgroundImage:
+                        'linear-gradient(105deg, #9A7831 0%, #C9A85C 42%, #FFF5D6 50%, #C9A85C 58%, #9A7831 100%)',
+                      backgroundSize: '250% 100%',
+                      backgroundPosition: '0% 0%',
+                      backgroundClip: 'text',
+                      WebkitBackgroundClip: 'text',
+                      WebkitTextFillColor: 'transparent',
+                    }}
+                  >
+                    {letter === ' ' ? '\u00A0' : letter}
+                  </span>
                 </span>
-              </span>
-            ))}
-            <span
-              ref={probeRef}
-              aria-hidden="true"
-              data-baseline
-              className="inline-block h-0 w-0 align-baseline"
-            />
+              ))}
+              <span
+                ref={probeRef}
+                aria-hidden="true"
+                data-baseline
+                className="inline-block h-0 w-0 align-baseline"
+              />
+            </span>
           </div>
 
           {/* Fine Champagne-Gold Floor Line */}
@@ -761,23 +800,25 @@ export function WordmarkRevealFooter({
             >
               <div
                 data-mirror-row
-                className="whitespace-nowrap pt-[0.06em] text-center"
+                className="flex justify-center whitespace-nowrap pt-[0.06em]"
                 style={{ transform: 'scaleY(-1)' }}
               >
-                {letters.map((letter, i) => (
-                  <span
-                    key={`${i}-${letter}`}
-                    data-mirror={i}
-                    className="inline-block transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
-                    style={{
-                      transform: hover === i ? 'translateY(-6px)' : 'translateY(0px)',
-                      color: '#C9A85C',
-                      filter: 'blur(1px)',
-                    }}
-                  >
-                    {letter === ' ' ? '\u00A0' : letter}
-                  </span>
-                ))}
+                <span className="inline-block w-max">
+                  {letters.map((letter, i) => (
+                    <span
+                      key={`${i}-${letter}`}
+                      data-mirror={i}
+                      className="inline-block transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
+                      style={{
+                        transform: hover === i ? 'translateY(-6px)' : 'translateY(0px)',
+                        color: '#C9A85C',
+                        filter: 'blur(1px)',
+                      }}
+                    >
+                      {letter === ' ' ? '\u00A0' : letter}
+                    </span>
+                  ))}
+                </span>
               </div>
             </div>
           )}

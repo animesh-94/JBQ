@@ -25,33 +25,42 @@ export function MaisonSection({
     <section
       id="maison"
       ref={sectionRef}
-      className="relative flex min-h-screen w-full items-end overflow-hidden border-t border-white/[0.08] bg-black sm:items-center"
+      className="relative z-[1] flex min-h-screen w-full items-end overflow-x-clip border-t border-white/[0.08] bg-black sm:items-center"
       aria-label="The Maison — Queenie Singh"
     >
-      {/* Full-Bleed Queenie Singh Portrait Background */}
+      {/* Full-Bleed Queenie Singh Portrait Extending Gracefully Into the Footer */}
       <motion.div
-        style={{ scale: bgScale, y: bgY }}
-        className="pointer-events-none absolute inset-0 z-0 will-change-transform"
+        style={{
+          scale: bgScale,
+          y: bgY,
+          maskImage:
+            'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0.24) 90%, transparent 100%)',
+          WebkitMaskImage:
+            'linear-gradient(to bottom, black 0%, black 60%, rgba(0,0,0,0.72) 76%, rgba(0,0,0,0.24) 90%, transparent 100%)',
+        }}
+        className="pointer-events-none absolute inset-x-0 top-0 bottom-[-200px] z-0 origin-top will-change-transform sm:bottom-[-280px] lg:bottom-[-340px]"
       >
         <img
-          src="/images/queenie-singh.jpg"
+          src="/images/queenie-singh-extended.jpg"
           alt="Queenie Singh — Founder of Jewels by Queenie"
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-cover object-[72%_0%] sm:object-[68%_0%]"
+          className="h-full w-full object-cover object-[70%_0%] sm:object-[64%_0%]"
         />
+        {/* Left-to-right editorial vignette for quote legibility */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.16) 72%, rgba(0,0,0,0.42) 100%)',
+              'linear-gradient(90deg, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.68) 38%, rgba(0,0,0,0.12) 72%, rgba(0,0,0,0.36) 100%)',
           }}
         />
+        {/* Smooth top-to-bottom obsidian dissolution across the footer boundary */}
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(180deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.02) 24%, rgba(0,0,0,0.14) 70%, rgba(0,0,0,0.95) 100%)',
+              'linear-gradient(180deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.02) 22%, rgba(0,0,0,0.08) 58%, rgba(0,0,0,0.58) 78%, rgba(0,0,0,0.92) 92%, #000000 100%)',
           }}
         />
       </motion.div>

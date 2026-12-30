@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { ArrowUpRight, Film } from 'lucide-react';
 import { AmbientGoldBackdrop } from './AmbientGoldBackdrop';
+import { useHeroScrollAudio } from '@/hooks/useHeroScrollAudio';
 import {
   ContainerScrollProvider,
   GalleryCol,
@@ -100,6 +101,13 @@ export function ScrollRevealStage({
     stiffness: 95,
     damping: 25,
     mass: 0.4,
+  });
+
+  // Mild luxury Western felt-piano nocturne (slow explorers only, seamless outro before reveal completes)
+  useHeroScrollAudio({
+    scrollYProgress,
+    src: '/audio/landing-nocturne.mp3',
+    maxVolume: 0.21,
   });
 
   // Navbar sits strictly after the enlargement animation finishes

@@ -26,6 +26,9 @@ const QueeniePage = lazy(() =>
 const BoutiqueArchivePage = lazy(() =>
   import('./components/BoutiqueArchivePage').then((m) => ({ default: m.BoutiqueArchivePage }))
 );
+const ExclusiveRangePage = lazy(() =>
+  import('./components/ExclusiveRangePage').then((m) => ({ default: m.ExclusiveRangePage }))
+);
 const ProductDetailModal = lazy(() =>
   import('./components/ProductDetailModal').then((m) => ({ default: m.ProductDetailModal }))
 );
@@ -33,13 +36,14 @@ const InquiryDrawerModal = lazy(() =>
   import('./components/InquiryDrawerModal').then((m) => ({ default: m.InquiryDrawerModal }))
 );
 
-type ActiveRoute = 'home' | 'celebs' | 'boutique' | 'queenie';
+type ActiveRoute = 'home' | 'celebs' | 'boutique' | 'queenie' | 'exclusive';
 
 function readRouteFromPath(): ActiveRoute {
   const path = window.location.pathname.replace(/\/+$/, '');
   if (path === '/celebs' || path === '/celeb') return 'celebs';
   if (path === '/boutique' || path === '/archive') return 'boutique';
   if (path === '/queenie' || path === '/queenie-singh') return 'queenie';
+  if (path === '/exclusive' || path === '/exclusive-range') return 'exclusive';
   return 'home';
 }
 
@@ -69,7 +73,9 @@ export function App() {
           ? '/boutique'
           : nextRoute === 'queenie'
             ? '/queenie'
-            : '/';
+            : nextRoute === 'exclusive'
+              ? '/exclusive'
+              : '/';
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -185,6 +191,15 @@ export function App() {
               onBookConsultation={handleOpenGeneralInquiry}
             />
           </Suspense>
+        ) : route === 'exclusive' ? (
+          <Suspense fallback={<div className="min-h-screen bg-black" />}>
+            <ExclusiveRangePage
+              onBackHome={() => navigateTo('home')}
+              onInspectProduct={setInspectedProduct}
+              onInquireHouse={handleInquireLook}
+              onInquireProduct={handleInquireProduct}
+            />
+          </Suspense>
         ) : route === 'boutique' ? (
           <Suspense fallback={<div className="min-h-screen bg-black" />}>
             <BoutiqueArchivePage
@@ -207,11 +222,14 @@ export function App() {
             {/* Navbar sits ONLY after the 3D scroll-to-screen reveal animation completes */}
             <Navbar
               visible={navbarVisible}
-              shortlistCount={shortlist.length}
-              onOpenShortlist={handleOpenGeneralInquiry}
-              onOpenGeneralInquiry={handleOpenGeneralInquiry}
+              onSelectCategory={handleSelectBoutiqueCategory}
+              onSelectCollection={handleSelectCollectionArchive}
+              onInquireTopic={handleInquireLook}
+              onInspectProduct={setInspectedProduct}
               onOpenCelebsPage={() => navigateTo('celebs')}
+              onOpenQueeniePage={() => navigateTo('queenie')}
               onOpenArchivePage={handleOpenArchiveAll}
+              onOpenExclusiveRange={() => navigateTo('exclusive')}
             />
 
             <main>

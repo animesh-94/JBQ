@@ -180,6 +180,7 @@ export function JbqWordmarkFooter({
       }}
       socials={SOCIALS}
       showLegal={false}
+      seamlessTop
       reflection
       reveal="inView"
       className="pb-10"
