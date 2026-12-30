@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { motion, useScroll, useSpring, useTransform } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Film } from 'lucide-react';
+import { ArrowUpRight, Film } from 'lucide-react';
 import { AmbientGoldBackdrop } from './AmbientGoldBackdrop';
 import {
   ContainerScrollProvider,
@@ -137,12 +137,6 @@ export function ScrollRevealStage({
 
   // Natural parallax mapping for the 3-column Reels gallery inside the enlarging screen
   const galleryProgress = useTransform(smoothProgress, [0.24, 0.98], [0, 1]);
-  const mergedHintOpacity = useTransform(smoothProgress, [0.88, 0.97], [0, 1]);
-
-  const scrollToBoutique = () => {
-    const el = document.getElementById('boutique');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   return (
     <section
@@ -223,24 +217,19 @@ export function ScrollRevealStage({
             }}
             className="relative h-screen w-screen overflow-hidden bg-[#050505] will-change-transform"
           >
-            {/* Refined Metallic Frame Bezel (dissolves cleanly as it merges into viewport) */}
+            {/* Refined Light Champagne-Gold Frame Bezel (dissolves cleanly as it merges into viewport) */}
             <motion.div
               style={{ opacity: bezelOpacity, borderRadius: screenRadius }}
-              className="pointer-events-none absolute inset-0 z-30 border-[5px] border-[#1A1713] ring-1 ring-[#C9A85C]/45 sm:border-[8px]"
+              className="pointer-events-none absolute inset-0 z-30 border-[3px] border-[#E7D095]/80 ring-1 ring-[#F5E9C8]/50 ring-inset shadow-[0_0_45px_rgba(231,208,149,0.22)] sm:border-[5px]"
             />
 
             {/* Generous top padding (pt-24) so the fixed 74px navbar sits cleanly above content with zero collision */}
             <div className="relative z-10 flex h-full w-full flex-col bg-black px-5 pt-22 pb-6 sm:px-10 sm:pt-24 sm:pb-8 lg:px-14">
               {/* Quiet Editorial Header Inside Screen */}
-              <div className="mx-auto mb-5 flex w-full max-w-[1360px] shrink-0 items-end justify-between gap-4 border-b border-white/[0.08] pb-4">
-                <div>
-                  <p className="text-[10px] font-normal tracking-[0.34em] text-[#C9A85C]/85 uppercase">
-                    @jewelsbyqueenie · Runway &amp; Films
-                  </p>
-                  <h2 className="mt-1 font-display text-xl tracking-[0.12em] text-[#F5F1E8] sm:text-2xl lg:text-3xl">
-                    IN THE <span className="text-gold-foil">SPOTLIGHT</span>
-                  </h2>
-                </div>
+              <div className="mx-auto mb-5 flex w-full max-w-[1360px] shrink-0 items-end justify-between gap-4 border-b border-[#E7D095]/20 pb-4">
+                <h2 className="font-display text-xl tracking-[0.12em] text-[#F5F1E8] sm:text-2xl lg:text-3xl">
+                  IN THE <span className="text-gold-foil">SPOTLIGHT</span>
+                </h2>
 
                 <a
                   href="https://www.instagram.com/jewelsbyqueenie/"
@@ -317,21 +306,6 @@ export function ScrollRevealStage({
                   </GalleryContainer>
                 </ContainerScrollProvider>
               </div>
-
-              {/* Quiet Scroll Bridge */}
-              <motion.div
-                style={{ opacity: mergedHintOpacity }}
-                className="mx-auto mt-4 flex w-full max-w-[1360px] shrink-0 items-center justify-end"
-              >
-                <button
-                  type="button"
-                  onClick={scrollToBoutique}
-                  className="inline-flex items-center gap-2 text-[10px] font-medium tracking-[0.28em] text-[#E7D095]/85 uppercase transition-colors hover:text-[#F5E9C8]"
-                >
-                  <span>Enter The Boutique</span>
-                  <ArrowDown className="h-3.5 w-3.5 text-[#C9A85C]" />
-                </button>
-              </motion.div>
             </div>
           </motion.div>
         </div>

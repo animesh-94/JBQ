@@ -56,57 +56,38 @@ export function MaisonSection({
         />
       </motion.div>
 
-      {/* Minimal Editorial Typography Overlay */}
+      {/* Minimal Editorial Quote Overlay */}
       <motion.div
         style={{ y: textY }}
         className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-32 pb-20 sm:px-12 sm:py-28 lg:px-16"
       >
         <div className="max-w-xl">
-          <motion.p
-            initial={{ opacity: 0, y: 14 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="mb-4 text-[10px] font-medium tracking-[0.42em] text-[#C9A85C] uppercase"
-          >
-            The Maison
-          </motion.p>
-
-          <motion.h2
+          <motion.blockquote
             initial={{ opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.85, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-            className="font-display text-4xl leading-[1.08] font-normal tracking-[0.12em] text-[#F5F1E8] sm:text-6xl lg:text-7xl"
+            transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+            className="font-editorial text-4xl italic leading-[1.2] font-light tracking-wide text-[#F5F1E8] sm:text-5xl lg:text-6xl"
           >
-            QUEENIE
-            <span className="mt-1 block text-gold-foil">SINGH</span>
-          </motion.h2>
-
-          <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: 1 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.9, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="my-8 h-px w-24 origin-left bg-[#C9A85C]/70"
-          />
+            “Every piece I make is
+            <span className="block">a style statement”</span>
+          </motion.blockquote>
 
           <motion.p
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.8, delay: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="font-editorial text-xl italic leading-relaxed text-[#E7D095]/95 sm:text-2xl"
+            transition={{ duration: 0.8, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-6 font-editorial text-3xl italic font-normal tracking-wider text-gold-foil sm:text-4xl"
           >
-            “Intricate craft, architectural symmetry, and undeniable glamour — hand-finished in
-            Mumbai for over two decades.”
+            Queenie
           </motion.p>
 
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.75, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.75, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
             className="mt-10 flex flex-wrap items-center gap-8"
           >
             <button
@@ -126,10 +107,6 @@ export function MaisonSection({
               <span>Her Story</span>
               <ArrowUpRight className="h-3.5 w-3.5" />
             </button>
-
-            <span className="text-[10px] font-light tracking-[0.34em] text-[#D5CBB8]/75 uppercase">
-              Mumbai · London · Dubai
-            </span>
           </motion.div>
         </div>
       </motion.div>

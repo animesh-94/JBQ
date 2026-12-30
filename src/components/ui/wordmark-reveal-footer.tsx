@@ -713,7 +713,7 @@ export function WordmarkRevealFooter({
               >
                 <span
                   data-glyph
-                  className="inline-block transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
+                  className="inline-block px-[0.18em] -mx-[0.18em] pb-[0.18em] -mb-[0.18em] transition-transform duration-150 ease-out will-change-transform motion-reduce:transition-none"
                   style={{
                     transform: hover === i ? 'translateY(-6px)' : 'translateY(0px)',
                     color: 'var(--wm)',
