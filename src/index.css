@@ -14,6 +14,19 @@
   --color-gold-deep: #8f6f2d;
   --color-ivory: #f5f1e8;
   --color-stone-warm: #a39a8b;
+
+  /* Semantic tokens for shadcn/ui & 21st.dev components */
+  --color-background: #000000;
+  --color-foreground: #f5f1e8;
+  --color-muted: #141210;
+  --color-muted-foreground: #a39a8b;
+  --color-border: rgba(201, 168, 92, 0.22);
+  --color-primary: #c9a85c;
+  --color-primary-foreground: #000000;
+  --color-ring: #c9a85c;
+  --color-destructive: #b84a4a;
+  --color-chart-2: #c9a85c;
+  --color-chart-4: #e7d095;
 }
 
 @layer base {

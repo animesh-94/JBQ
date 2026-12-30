@@ -8,14 +8,20 @@ import { ScrollRevealStage } from './components/ScrollRevealStage';
 import { BoutiqueOrbitalSection } from '@/components/ui/scrolling-animation';
 import { CelebsCollabSection } from './components/CelebsCollabSection';
 
+const ViralReelsSection = lazy(() =>
+  import('./components/ViralReelsSection').then((m) => ({ default: m.ViralReelsSection }))
+);
 const MaisonSection = lazy(() =>
   import('./components/MaisonSection').then((m) => ({ default: m.MaisonSection }))
 );
-const AteliersFooter = lazy(() =>
-  import('./components/AteliersFooter').then((m) => ({ default: m.AteliersFooter }))
+const JbqWordmarkFooter = lazy(() =>
+  import('./components/JbqWordmarkFooter').then((m) => ({ default: m.JbqWordmarkFooter }))
 );
 const CelebsPage = lazy(() =>
   import('./components/CelebsPage').then((m) => ({ default: m.CelebsPage }))
+);
+const QueeniePage = lazy(() =>
+  import('./components/QueeniePage').then((m) => ({ default: m.QueeniePage }))
 );
 const BoutiqueArchivePage = lazy(() =>
   import('./components/BoutiqueArchivePage').then((m) => ({ default: m.BoutiqueArchivePage }))
@@ -27,12 +33,13 @@ const InquiryDrawerModal = lazy(() =>
   import('./components/InquiryDrawerModal').then((m) => ({ default: m.InquiryDrawerModal }))
 );
 
-type ActiveRoute = 'home' | 'celebs' | 'boutique';
+type ActiveRoute = 'home' | 'celebs' | 'boutique' | 'queenie';
 
 function readRouteFromPath(): ActiveRoute {
   const path = window.location.pathname.replace(/\/+$/, '');
   if (path === '/celebs' || path === '/celeb') return 'celebs';
   if (path === '/boutique' || path === '/archive') return 'boutique';
+  if (path === '/queenie' || path === '/queenie-singh') return 'queenie';
   return 'home';
 }
 
@@ -46,7 +53,6 @@ export function App() {
   const [inquiryOpen, setInquiryOpen] = useState(false);
   const [inquiryContext, setInquiryContext] = useState<string | null>(null);
 
-  // Sync browser Back/Forward navigation cleanly
   useEffect(() => {
     const onPopState = () => {
       setRoute(readRouteFromPath());
@@ -57,7 +63,13 @@ export function App() {
 
   const navigateTo = useCallback((nextRoute: ActiveRoute) => {
     const targetPath =
-      nextRoute === 'celebs' ? '/celebs' : nextRoute === 'boutique' ? '/boutique' : '/';
+      nextRoute === 'celebs'
+        ? '/celebs'
+        : nextRoute === 'boutique'
+          ? '/boutique'
+          : nextRoute === 'queenie'
+            ? '/queenie'
+            : '/';
     if (window.location.pathname !== targetPath) {
       window.history.pushState({}, '', targetPath);
     }
@@ -68,7 +80,6 @@ export function App() {
     }
   }, []);
 
-  // Silky momentum scroll via Lenis
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (prefersReduced) return;
@@ -127,6 +138,21 @@ export function App() {
     [navigateTo]
   );
 
+  const handleSelectCollectionArchive = useCallback(
+    (collectionName: string) => {
+      setSelectedCategory('All');
+      setActiveCollection(collectionName);
+      navigateTo('boutique');
+    },
+    [navigateTo]
+  );
+
+  const handleOpenArchiveAll = useCallback(() => {
+    setSelectedCategory('All');
+    setActiveCollection(null);
+    navigateTo('boutique');
+  }, [navigateTo]);
+
   const handleOpenGeneralInquiry = useCallback(() => {
     setInquiryContext(null);
     setInquiryOpen(true);
@@ -148,6 +174,15 @@ export function App() {
             <CelebsPage
               onBackHome={() => navigateTo('home')}
               onInquireLook={handleInquireLook}
+            />
+          </Suspense>
+        ) : route === 'queenie' ? (
+          <Suspense fallback={<div className="min-h-screen bg-black" />}>
+            <QueeniePage
+              onBackHome={() => navigateTo('home')}
+              onOpenCelebsPage={() => navigateTo('celebs')}
+              onOpenArchivePage={handleOpenArchiveAll}
+              onBookConsultation={handleOpenGeneralInquiry}
             />
           </Suspense>
         ) : route === 'boutique' ? (
@@ -176,11 +211,7 @@ export function App() {
               onOpenShortlist={handleOpenGeneralInquiry}
               onOpenGeneralInquiry={handleOpenGeneralInquiry}
               onOpenCelebsPage={() => navigateTo('celebs')}
-              onOpenArchivePage={() => {
-                setSelectedCategory('All');
-                setActiveCollection(null);
-                navigateTo('boutique');
-              }}
+              onOpenArchivePage={handleOpenArchiveAll}
             />
 
             <main>
@@ -196,16 +227,29 @@ export function App() {
               {/* Phase 5: Full-Bleed Celebs Collab Leading to Dedicated /celebs Archive Page */}
               <CelebsCollabSection onOpenCelebsPage={() => navigateTo('celebs')} />
 
-              {/* Phase 6–7: Queenie Singh Centerpiece Maison -> Ateliers */}
+              {/* Phase 6–8: JQ Viral Reels -> Queenie Singh Maison -> Wordmark Reveal Footer */}
               <Suspense fallback={<div className="min-h-[400px] bg-black" />}>
-                <MaisonSection onBookAppointment={handleOpenGeneralInquiry} />
-                <AteliersFooter onOpenInquiry={handleOpenGeneralInquiry} />
+                <ViralReelsSection
+                  onInspectProduct={setInspectedProduct}
+                  onInquireProduct={handleInquireProduct}
+                />
+                <MaisonSection
+                  onBookAppointment={handleOpenGeneralInquiry}
+                  onOpenQueeniePage={() => navigateTo('queenie')}
+                />
+                <JbqWordmarkFooter
+                  onSelectCategory={handleSelectBoutiqueCategory}
+                  onSelectCollection={handleSelectCollectionArchive}
+                  onInquireTopic={handleInquireLook}
+                  onOpenQueeniePage={() => navigateTo('queenie')}
+                  onOpenCelebsPage={() => navigateTo('celebs')}
+                />
               </Suspense>
             </main>
           </>
         )}
 
-        {/* Modals & Private Client Concierge Drawer (available across all pages) */}
+        {/* Modals & Private Client Concierge Drawer */}
         <Suspense fallback={null}>
           <ProductDetailModal
             product={inspectedProduct}
